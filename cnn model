@@ -1,0 +1,27 @@
+#  Preprocess data
+X = X / 255.0  # Normalize
+X = X.reshape(-1, 64, 64, 1)  # Flatten sequences to individual frames
+y = np.repeat(y, NUM_FRAMES)  # Repeat label for each frame
+
+le = LabelEncoder()
+y_encoded = le.fit_transform(y)
+y_cat = to_categorical(y_encoded)
+
+#  Train/Test Split
+X_train, X_test, y_train, y_test = train_test_split(X, y_cat, test_size=0.2, random_state=10)
+
+
+#  Define CNN model
+model = Sequential([
+    Conv2D(32, (3,3), activation='relu', input_shape=(64, 64, 1)),
+    MaxPooling2D((2,2)),
+    Conv2D(64, (3,3), activation='relu'),
+    MaxPooling2D((2,2)),
+    Flatten(),
+    Dense(128, activation='relu'),
+    Dropout(0.5),
+    Dense(y_cat.shape[1], activation='softmax')
+])
+
+model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy'])
+model.summary()
