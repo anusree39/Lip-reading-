@@ -1,0 +1,17 @@
+num_frames = 50
+def extract_frames(video_path, num_frames=NUM_FRAMES):
+    cap = cv2.VideoCapture(video_path)
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    step = max(1, total // num_frames)
+    frames = []
+
+    for i in range(num_frames):
+        cap.set(cv2.CAP_PROP_POS_FRAMES, i * step)
+        ret, frame = cap.read()
+        if not ret:
+            break
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        face = cv2.resize(gray[100:220, 150:270], (64, 64))  # crop approximate mouth ROI
+        frames.append(face)
+    cap.release()
+    return np.array(frames)
